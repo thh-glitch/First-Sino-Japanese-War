@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>甲午風雲：帝國的碰撞與覺醒</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #c0392b;
+            --secondary: #2c3e50;
+            --accent: #d35400;
+            --bg: #fdfaf6;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--bg);
+            color: var(--secondary);
+            line-height: 1.8;
+            scroll-behavior: smooth;
+        }
+
+        .hero-section {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1599708139146-f439148b9a25?auto=format&fit=crop&q=80&w=2000');
+            background-size: cover;
+            background-position: center;
+            height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+        }
+
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .step-card {
+            margin-bottom: 3rem;
+            padding: 2.5rem;
+        }
+
+        /* 隱藏區塊動畫 */
+        .reveal-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out;
+        }
+        .reveal-section.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 選擇題按鈕 */
+        .choice-btn {
+            width: 100%;
+            text-align: left;
+            padding: 0.8rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.75rem;
+            background: white;
+            transition: all 0.3s;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+        .choice-btn:hover:not(:disabled) {
+            border-color: var(--secondary);
+            background: #f8fafc;
+        }
+        .choice-btn.correct {
+            border-color: #27ae60;
+            background: #eafaf1;
+            color: #27ae60;
+        }
+        .choice-btn.wrong {
+            border-color: #e74c3c;
+            background: #fdedec;
+            color: #e74c3c;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .shake { animation: shake 0.4s; }
+
+        /* 比較表格 */
+        .compare-table { border-collapse: collapse; width: 100%; border: 2px solid #94a3b8; }
+        .compare-table th { background-color: var(--secondary); color: white; padding: 12px; border: 2px solid #94a3b8; }
+        .compare-table td { padding: 12px; border: 2px solid #94a3b8; text-align: center; }
+        .qing-col { background-color: #fff5f5; }
+        .jp-col { background-color: #f0f4f8; }
+
+        /* 終極小測樣式 */
+        .blank-slot {
+            display: inline-block;
+            min-width: 90px;
+            height: 2.2rem;
+            border-bottom: 3px solid var(--secondary);
+            margin: 0 5px;
+            vertical-align: bottom;
+            text-align: center;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .blank-slot.correct-ans { border-color: #27ae60; color: #27ae60; background: #eafaf1; border-radius: 4px; }
+        .blank-slot.wrong-ans { border-color: #e74c3c; color: #e74c3c; background: #fdedec; border-radius: 4px; }
+        .word-chip {
+            background: white; border: 2px solid var(--secondary); padding: 6px 16px; border-radius: 50px;
+            cursor: pointer; transition: all 0.2s; user-select: none; font-weight: 700;
+        }
+        .word-chip:hover { transform: translateY(-2px); background: var(--secondary); color: white; }
+        .word-chip.used { opacity: 0.3; pointer-events: none; background: #f1f5f9; border-color: #cbd5e1; color: #94a3b8; }
+        
+        .btn-next {
+            background: var(--primary); color: white; padding: 12px 32px; border-radius: 50px;
+            font-weight: 900; transition: all 0.3s; box-shadow: 0 4px 15px rgba(192, 57, 43, 0.4); display: inline-block;
+        }
+        .btn-next:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(192, 57, 43, 0.6); }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body class="p-0 m-0">
+
+    <button onclick="toggleQuiz()" class="btn-next pulse bg-yellow-500 border-none fixed top-4 right-4 z-50 text-black shadow-lg">
+        挑戰終極填空區
+    </button>
+
+    <div class="hero-section text-center text-white">
+        <div>
+            <h1 class="text-6xl md:text-7xl font-black mb-4 tracking-widest drop-shadow-lg">甲午風雲</h1>
+            <p class="text-2xl font-light opacity-90 drop-shadow-md">史料推演：一場改寫東亞命運的戰爭</p>
+        </div>
+    </div>
+
+    <main class="max-w-5xl mx-auto px-6 py-12">
+
+        <!-- 第一層：雙線背景推論 -->
+        <section class="step-card glass-morphism active">
+            <h2 class="text-3xl font-black text-red-700 mb-6 border-l-8 border-red-700 pl-4">第一部：十九世紀末帝國的雙重困局</h2>
+            <p class="mb-6 font-bold">請分別檢視當時日本在「地理」與「工業」上的兩組數據，推演出其國家戰略的必然走向。</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
+                <!-- 地理與農業線 -->
+                <div class="p-6 bg-blue-50 rounded-xl border border-blue-200">
+                    <h3 class="font-bold text-xl mb-4 text-blue-800 border-b-2 border-blue-200 pb-2">🌱 地理與農業檔案</h3>
+                    <div class="bg-white p-3 rounded shadow-sm text-sm mb-4">
+                        <strong>【檔案 01】</strong><br>
+                        時代：19世紀後期<br>
+                        國土面積：約37萬平方公里（高達70%為山地，可耕地稀少）<br>
+                        人口變化：十數年間人口激增超過 20%
+                    </div>
+                    
+                    <div id="geo-q1-container">
+                        <p class="font-bold mb-2 text-sm">🤔 題一：從上述數據中，你可以總結出當時社會面臨什麼根本狀況？</p>
+                        <button class="choice-btn" onclick="checkTrack(this, false, 'geo-q1-fb')">甲. 土地廣闊，人口逐漸減少</button>
+                        <button class="choice-btn" onclick="checkTrack(this, false, 'geo-q1-fb')">乙. 地形平坦，極度適合農業發展</button>
+                        <button class="choice-btn" onclick="checkTrack(this, true, 'geo-q1-fb', 'geo-q2-container')">丙. 土地資源有限，但人口卻快速增多</button>
+                        <div id="geo-q1-fb" class="text-sm font-bold mt-1 hidden text-red-600">提示：留意山地比例與人口變化的關係。</div>
+                    </div>
+
+                    <div id="geo-q2-container" class="reveal-section mt-4 pt-4 border-t border-blue-200">
+                        <p class="font-bold mb-2 text-sm">🤔 題二：這種「地狹人稠」的狀況，最直接會導致什麼國家危機？</p>
+                        <button class="choice-btn" onclick="checkTrack(this, false, 'geo-q2-fb')">甲. 國內缺乏足夠的勞動力</button>
+                        <button class="choice-btn" onclick="checkTrack(this, true, 'geo-q2-fb', 'geo-q3-container')">乙. 糧食嚴重不足，生存空間被擠壓</button>
+                        <button class="choice-btn" onclick="checkTrack(this, false, 'geo-q2-fb')">丙. 房屋建築成本過高</button>
+                        <div id="geo-q2-fb" class="text-sm font-bold mt-1 hidden text-red-600">提示：人多了但耕地沒變多，最基礎的需求是什麼？</div>
+                    </div>
+
+                    <div id="geo-q3-container" class="reveal-section mt-4 pt-4 border-t border-blue-200">
+                        <p class="font-bold mb-2 text-sm">🤔 題三：為了解決這個危機，如果你是當時的決策者，最可能採取的激進方案是？</p>
+                        <button class="choice-btn" onclick="checkTrack(this, false, 'geo-q3-fb')">甲. 放棄農業，全面進口糧食</button>
+                        <button class="choice-btn" onclick="checkTrack(this, false, 'geo-q3-fb')">乙. 實行極嚴格的計劃生育縮減人口</button>
+                        <button class="choice-btn" onclick="checkTrack(this, true, 'geo-q3-fb', null, 'geo')">丙. 尋求對外擴張，奪取他國土地來安置人口</button>
+                        <div id="geo-q3-fb" class="text-sm font-bold mt-1 hidden text-red-600">提示：在19世紀的帝國主義時代，強國通常如何解決資源不足？</div>
+                    </div>
+                </div>
+
+                <!-- 工業與經濟線 -->
+                <div class="p-6 bg-yellow-50 rounded-xl border border-yellow-200">
+                    <h3 class="font-bold text-xl mb-4 text-yellow-800 border-b-2 border-yellow-200 pb-2">🏭 工業與經濟檔案</h3>
+                    <div class="bg-white p-3 rounded shadow-sm text-sm mb-4">
+                        <strong>【檔案 02】</strong><br>
+                        時代：19世紀後期<br>
+                        棉紗產量：10年內暴增近100倍<br>
+                        資源狀況：煤炭、鐵礦砂極度貧乏，高度依賴進口
+                    </div>
+
+                    <div id="ind-q1-container">
+                        <p class="font-bold mb-2 text-sm">🤔 題一：為何短時間內商品產量會出現如此誇張的暴增？</p>
+                        <button class="choice-btn" onclick="checkTrack(this, true, 'ind-q1-fb', 'ind-q2-container')">甲. 明治維新推動了機械化與現代工業化</button>
+                        <button class="choice-btn" onclick="checkTrack(this, false, 'ind-q1-fb')">乙. 突然發現了超大型的本土金礦</button>
+                        <button class="choice-btn" onclick="checkTrack(this, false, 'ind-q1-fb')">丙. 清朝無條件提供了大量的手工技術</button>
+                        <div id="ind-q1-fb" class="text-sm font-bold mt-1 hidden text-red-600">提示：什麼樣的國家改革能讓生產力從手工躍升至百倍？</div>
+                    </div>
+
+                    <div id="ind-q2-container" class="reveal-section mt-4 pt-4 border-t border-yellow-200">
+                        <p class="font-bold mb-2 text-sm">🤔 題二：這種依賴進口原料的高速工業化，最怕遇到什麼限制？</p>
+                        <button class="choice-btn" onclick="checkTrack(this, false, 'ind-q2-fb')">甲. 工廠排氣污染嚴重引發國民抗議</button>
+                        <button class="choice-btn" onclick="checkTrack(this, false, 'ind-q2-fb')">乙. 勞工數量太多導致工資太低</button>
+                        <button class="choice-btn" onclick="checkTrack(this, true, 'ind-q2-fb', 'ind-q3-container')">丙. 原料供應被切斷，且國內市場太小無法消化商品</button>
+                        <div id="ind-q2-fb" class="text-sm font-bold mt-1 hidden text-red-600">提示：機器需要吃原料，做出來的商品需要有人買。</div>
+                    </div>
+
+                    <div id="ind-q3-container" class="reveal-section mt-4 pt-4 border-t border-yellow-200">
+                        <p class="font-bold mb-2 text-sm">🤔 題三：為了維持工業運轉甚至進一步發展，國家必須怎麼做？</p>
+                        <button class="choice-btn" onclick="checkTrack(this, true, 'ind-q3-fb', null, 'ind')">甲. 以武力尋求海外市場與廉價資源供應地</button>
+                        <button class="choice-btn" onclick="checkTrack(this, false, 'ind-q3-fb')">乙. 提高國內商品價格強迫國民購買</button>
+                        <button class="choice-btn" onclick="checkTrack(this, false, 'ind-q3-fb')">丙. 關閉工廠，恢復傳統農業與手工業</button>
+                        <div id="ind-q3-fb" class="text-sm font-bold mt-1 hidden text-red-600">提示：資本擴張的最終型態通常是什麼？</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 兩線匯聚 -->
+            <div id="step1-synthesis" class="reveal-section bg-gray-900 text-white p-8 rounded-xl text-center shadow-lg">
+                <h3 class="text-2xl font-black mb-4 text-yellow-400">💡 階段小結</h3>
+                <p class="mb-6 font-bold text-lg">綜合上述推演，你認為當時的日本最迫切需要制定什麼樣的國家戰略？</p>
+                <div class="max-w-2xl mx-auto flex flex-col gap-3">
+                    <button class="choice-btn !text-gray-900" onclick="checkChoice(this, false, '提示：這只會讓他們餓死在島上。', 'syn-fb')">甲. 閉關鎖國，自給自足</button>
+                    <button class="choice-btn !text-gray-900" onclick="checkChoice(this, true, '正確！這就是日本著名的「大陸政策」！', 'syn-fb', 'step1-map')">乙. 制定向亞洲大陸擴張的戰略，掠奪土地與資源</button>
+                    <button class="choice-btn !text-gray-900" onclick="checkChoice(this, false, '提示：列強自己都在搶地盤，不可能無償接管。', 'syn-fb')">丙. 請求西方列強全面接管日本</button>
+                </div>
+                <div id="syn-fb" class="mt-3 text-lg font-bold hidden"></div>
+            </div>
+
+            <!-- 踏板選擇 -->
+            <div id="step1-map" class="reveal-section border-t-2 border-dashed border-gray-300 pt-8 mt-8">
+                <h3 class="text-2xl font-black text-red-700 mb-6 text-center">🎯 大陸政策的第一步：踏板選擇</h3>
+                <p class="mb-4 text-center font-bold">日本的最終目標是龐大且資源豐富的「中國」。但在這之前，他們必須選擇一個跳板。</p>
+                
+                <div class="flex flex-col md:flex-row items-center justify-center gap-6 mb-8">
+                    <div class="bg-green-50 p-4 rounded-xl border border-green-200 flex-1 w-full text-center">
+                        <div class="text-4xl mb-2">🏝️ 台灣</div>
+                        <ul class="text-sm text-left list-disc ml-5">
+                            <li>地形：獨立海島</li>
+                            <li>特產：盛產蔗糖、茶葉</li>
+                            <li>戰略：與中國大陸隔著台灣海峽</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="text-3xl font-black text-gray-400">對比</div>
+
+                    <div class="bg-red-50 p-4 rounded-xl border border-red-200 flex-1 w-full text-center">
+                        <div class="text-4xl mb-2">🗾 朝鮮</div>
+                        <ul class="text-sm text-left list-disc ml-5">
+                            <li>地形：向南延伸的半島</li>
+                            <li>特產：農產、部分礦產</li>
+                            <li>戰略：北面與中國東北直接陸路接壤</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <p class="font-bold mb-3">🤔 推論題：為了方便陸軍大規模長驅直入中國內陸，哪裡是更完美的軍事跳板？</p>
+                <button class="choice-btn" onclick="checkChoice(this, false, '提示：台灣有海峽阻隔，陸軍無法直接「走」進中國內陸。', 'map-fb')">甲. 台灣，因為它有豐富的糖和茶葉可以賺錢</button>
+                <button class="choice-btn" onclick="checkChoice(this, true, '正確！朝鮮半島與中國陸地相連，日軍登陸朝鮮後，只需跨過鴨綠江就能直取中國東北！', 'map-fb', 'step2-section')">乙. 朝鮮，因為它與中國有漫長的陸地邊界，有利於大軍推進</button>
+                <div id="map-fb" class="mt-2 text-sm font-bold hidden"></div>
+            </div>
+        </section>
+
+        <!-- 第二層：導火線推論 -->
+        <section id="step2-section" class="step-card glass-morphism reveal-section">
+            <h2 class="text-3xl font-black text-red-700 mb-6 border-l-8 border-red-700 pl-4">第二部：條約陷阱與戰爭藉口</h2>
+            <p class="mb-4">鎖定朝鮮後，日本需要一個「出兵的理由」。1885年，中日簽訂了《天津條約》。請閱讀核心條款：</p>
+            
+            <div class="bg-[url('https://www.transparenttextures.com/patterns/aged-paper.png')] bg-[#f4ecd8] p-6 rounded-sm border border-gray-400 shadow-inner mb-6">
+                <p class="font-serif text-lg leading-loose text-gray-800 text-center">
+                    「將來朝鮮國若有變亂重大事件，中、日兩國或一國要派兵，<span class="bg-yellow-300 px-1 font-bold">應先互相談判（行文知照）</span>。及其事鎮撫，即行撤回...」
+                </p>
+            </div>
+
+            <div id="treaty-q1-container">
+                <p class="font-bold mb-3">🤔 推論一：這條款表面公平，但實質上隱藏了什麼巨大的衝突危機？</p>
+                <button class="choice-btn" onclick="checkChoice(this, true, '正確！清朝原本是朝鮮唯一宗主國，這條約等同承認日本也有權派兵。兩軍一旦同處朝鮮，極易擦槍走火！', 'tq1-fb', 'treaty-q2-container')">甲. 允許中日軍隊同時進入朝鮮，大幅增加兩軍正面衝突的機率</button>
+                <button class="choice-btn" onclick="checkChoice(this, false, '提示：一國派兵另一國也能派兵，軍隊同處一地絕非和平保證。', 'tq1-fb')">乙. 確保了朝鮮將得到中日兩國的永久保護</button>
+                <div id="tq1-fb" class="mt-2 text-sm font-bold hidden"></div>
+            </div>
+
+            <div id="treaty-q2-container" class="reveal-section mt-6 pt-6 border-t">
+                <p class="font-bold mb-3">🤔 推論二：既然容易引發衝突，為何日本當年還要極力爭取簽下這條款？</p>
+                <button class="choice-btn" onclick="checkChoice(this, false, '提示：日本的目標是大清，他們不是來維持和平的。', 'tq2-fb')">甲. 真心想減輕清廷維護朝鮮治安的軍事負擔</button>
+                <button class="choice-btn" onclick="checkChoice(this, true, '一針見血！日本正是要利用這條款，等待朝鮮內亂，創造出兵與清軍開戰的「合法藉口」！', 'tq2-fb', 'step2-part2')">乙. 刻意製造兩軍相遇的機會，為未來發動對華戰爭預留「藉口」</button>
+                <div id="tq2-fb" class="mt-2 text-sm font-bold hidden"></div>
+            </div>
+
+            <div id="step2-part2" class="reveal-section border-t pt-6 mt-6">
+                <div class="flex flex-col md:flex-row items-start bg-red-50 p-6 rounded-xl border-l-4 border-red-500 mb-6 gap-4">
+                    <span class="text-5xl">🔥</span>
+                    <div>
+                        <h3 class="font-bold text-xl text-red-800 mb-2">機會來了：1894年 東學黨之亂</h3>
+                        <p class="mb-2">朝鮮爆發農民起義，朝鮮向清廷求援。清廷按條約通知日本。</p>
+                        <p class="font-bold text-red-600">日本立刻以「保護僑民」為藉口，派出比清軍多數倍的軍隊進入朝鮮！亂事平息後，日本拒絕撤兵，更在海上突襲清朝運兵船，甲午戰爭爆發！</p>
+                    </div>
+                </div>
+                <button class="btn-next" onclick="document.getElementById('step3-section').classList.add('active'); this.style.display='none';">探究：號稱亞洲第一的北洋艦隊為何覆沒？</button>
+            </div>
+        </section>
+
+        <!-- 第三層：戰敗三維度推論 (全面重構) -->
+        <section id="step3-section" class="step-card glass-morphism reveal-section">
+            <h2 class="text-3xl font-black text-red-700 mb-6 border-l-8 border-red-700 pl-4">第三部：敗戰解碼：全方位的潰敗</h2>
+            <p class="mb-6 font-bold text-gray-700">洋務運動三十年，大清建成了號稱「亞洲第一」的北洋艦隊。為何最終全軍覆沒？請先檢視以下兩國戰前情報，再從軍備、戰略、備戰決心三個維度進行推演。</p>
+
+            <!-- 戰力對比表 -->
+            <table class="w-full compare-table mb-8 text-sm md:text-base bg-white rounded-xl overflow-hidden shadow-sm">
+                <thead>
+                    <tr>
+                        <th class="whitespace-nowrap w-1/4 md:w-1/5">評估維度</th>
+                        <th>🐉 大清帝國</th>
+                        <th>🦅 日本帝國</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="font-bold whitespace-nowrap">武備技術</td>
+                        <td class="qing-col">巨艦多，但<strong class="text-red-600">航速慢</strong>，仍使用舊式火炮。</td>
+                        <td class="jp-col">艦艇新，<strong class="text-green-600">航速快</strong>，全面裝備速射炮。</td>
+                    </tr>
+                    <tr>
+                        <td class="font-bold">軍費去向</td>
+                        <td class="qing-col">經費被挪用修建<strong class="text-red-600">頤和園</strong>供慈禧太后慶壽，多年未添新艦。</td>
+                        <td class="jp-col">明治天皇<strong class="text-green-600">日食一餐</strong>，撥內帑建海軍，全國捐款響應。</td>
+                    </tr>
+                    <tr>
+                        <td class="font-bold">戰略外交</td>
+                        <td class="qing-col">朝廷內鬥。李鴻章過度寄望<strong class="text-red-600">列強調停</strong>，黃海海戰後下令「保船制敵」不出海。</td>
+                        <td class="jp-col">全國上下一致主戰，戰前已確保西方列強保持中立。</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- 維度一：軍備 -->
+            <div class="bg-gray-50 p-6 rounded-xl border border-gray-300 mb-6 shadow-sm">
+                <h3 class="text-xl font-bold mb-3 text-gray-800 border-b pb-2">⚔️ 維度一：軍備與技術</h3>
+                <p class="text-sm mb-4">根據上表「武備技術」欄位，清軍雖有巨艦但航速慢，日軍則擁有高航速與速射炮。</p>
+                <div id="defeat-q1-container">
+                    <p class="font-bold mb-2">🤔 推論：在瞬息萬變的海戰中，這種軍備差異會導致清軍陷入什麼劣勢？</p>
+                    <button class="choice-btn" onclick="checkChoice(this, false, '提示：鐵甲艦防禦力雖強，但在靈活與密集的炮火前會變成活靶。', 'dq1-fb')">甲. 清軍巨艦防禦力高，必定能輕易撞沉日艦</button>
+                    <button class="choice-btn" onclick="checkChoice(this, true, '正確！日艦憑藉高航速與密集火力，輕鬆包圍並重創了行動遲緩的北洋艦隊。', 'dq1-fb', 'defeat-q2-container')">乙. 清軍因航速慢、火力稀疏，淪為日軍密集炮火的活靶</button>
+                    <div id="dq1-fb" class="mt-2 text-sm font-bold hidden"></div>
+                </div>
+            </div>
+
+            <!-- 維度二：戰略 -->
+            <div id="defeat-q2-container" class="reveal-section bg-gray-50 p-6 rounded-xl border border-gray-300 mb-6 shadow-sm">
+                <h3 class="text-xl font-bold mb-3 text-gray-800 border-b pb-2">🗺️ 維度二：戰略方針</h3>
+                <p class="text-sm mb-4">根據上表「戰略外交」欄位，李鴻章為了保存實力，下達了<strong>「保船制敵」</strong>的命令，嚴令艦隊躲在威海衛軍港內，不准出海迎戰。</p>
+                <div>
+                    <p class="font-bold mb-2">🤔 推論：海軍的價值在於控制海洋。這種「避戰保船」的戰略，會引發什麼致命後果？</p>
+                    <button class="choice-btn" onclick="checkChoice(this, true, '正確！日軍輕易取得制海權，隨後從陸路包抄威海衛，將北洋艦隊堵在港內全殲。', 'dq2-fb', 'defeat-q3-container')">甲. 拱手讓出制海權，使日軍能毫無阻礙地從海上運兵登陸中國</button>
+                    <button class="choice-btn" onclick="checkChoice(this, false, '提示：港口不是絕對安全的，敵人可以從陸地包抄軍港。', 'dq2-fb')">乙. 成功嚇阻日軍，日軍因找不到清軍艦隊而撤退</button>
+                    <div id="dq2-fb" class="mt-2 text-sm font-bold hidden"></div>
+                </div>
+            </div>
+
+            <!-- 維度三：備戰決心 -->
+            <div id="defeat-q3-container" class="reveal-section bg-gray-50 p-6 rounded-xl border border-gray-300 mb-6 shadow-sm">
+                <h3 class="text-xl font-bold mb-3 text-gray-800 border-b pb-2">👑 維度三：備戰決心與外交</h3>
+                <p class="text-sm mb-4">根據上表「軍費去向」與「戰略外交」，清廷高層「和戰不定」，甚至挪用軍費修築頤和園，且過度寄望<strong>「列強調停」</strong>。</p>
+                <div>
+                    <p class="font-bold mb-2">🤔 推論：將國家命運寄託於「列強調停」，最終為何會徹底失敗？</p>
+                    <button class="choice-btn" onclick="checkChoice(this, false, '提示：列強講究利益，沒有國家會為弱者仗義執言。', 'dq3-fb')">甲. 列強因為太過熱愛和平，不忍心介入戰爭</button>
+                    <button class="choice-btn" onclick="checkChoice(this, true, '一語中的！甲午戰敗深刻暴露了清朝高層缺乏舉國一致的抗敵決心。', 'dq3-fb', 'defeat-syn')">乙. 列強以自身利益優先，見清朝虛弱且無決心，便選擇袖手旁觀甚至趁火打劫</button>
+                    <div id="dq3-fb" class="mt-2 text-sm font-bold hidden"></div>
+                </div>
+            </div>
+
+            <!-- 總結 -->
+            <div id="defeat-syn" class="reveal-section mt-8 text-center">
+                <div class="inline-block bg-red-100 text-red-900 px-8 py-4 rounded-full font-black text-xl shadow-inner border border-red-300">
+                    結論：落後的非兵器，而是腐敗的體制與喪失的國家意識。
+                </div>
+                <br>
+                <button class="btn-next mt-8" onclick="document.getElementById('step4-section').classList.add('active'); this.style.display='none';">進入第四部：條約與深淵</button>
+            </div>
+        </section>
+
+        <!-- 第四層：馬關條約與覺醒 (全面重構) -->
+        <section id="step4-section" class="step-card glass-morphism reveal-section">
+            <h2 class="text-3xl font-black text-red-700 mb-6 border-l-8 border-red-700 pl-4">第四部：瓜分狂潮與亡國危機</h2>
+            <p class="mb-4">1895年，清廷簽訂《馬關條約》，割讓台灣、賠款二億兩。然而，最恐怖的噩夢才剛開始。列強看穿了清朝的虛弱，紛紛撲向中國。</p>
+
+            <!-- 勢力範圍 -->
+            <div class="mb-8">
+                <div class="bg-[#f0e6d2] p-4 rounded border-2 border-[#8b7355] inline-block mb-4 shadow-md w-full relative text-center">
+                    <h3 class="text-center font-bold text-xl mb-4 border-b border-[#8b7355] pb-2 font-serif text-[#5c4033]">《時局圖》：列強瓜分中國</h3>
+                    <!-- 提示：請將您準備的時局圖圖片命名為 shijutu.png 並放在同一資料夾下 -->
+                    <img src="shijutu.png" alt="時局圖" class="mx-auto rounded opacity-90 max-h-80 object-contain shadow-md" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/China_imperialism_cartoon.jpg/800px-China_imperialism_cartoon.jpg'; this.title='找不到本地圖片，暫時顯示網路預覽';">
+                    <p class="text-xs text-center mt-3 text-gray-600 font-bold">（圖註：熊代表俄國、犬代表英國、蛤蟆代表法國、鷹代表美國、太陽代表日本）</p>
+                </div>
+
+                <div id="crisis-q1-container">
+                    <p class="font-bold mb-2">🤔 推論一：從這幅圖中，列強劃分了所謂的「勢力範圍」。這意味著清朝失去了什麼？</p>
+                    <button class="choice-btn" onclick="checkChoice(this, true, '正確！這被稱為「瓜分狂潮」，中國的領土主權被嚴重撕裂。', 'cq1-fb', 'crisis-q2-container')">甲. 失去了對自己國土的絕對控制權，列強在各自範圍內形同土皇帝</button>
+                    <button class="choice-btn" onclick="checkChoice(this, false, '提示：這些猛獸不是來做客的，是來搶地盤的。', 'cq1-fb')">乙. 得到了列強的免費軍事保護</button>
+                    <div id="cq1-fb" class="mt-2 text-sm font-bold hidden"></div>
+                </div>
+            </div>
+
+            <!-- 經濟特權 -->
+            <div id="crisis-q2-container" class="reveal-section mb-8 border-t pt-6">
+                <h3 class="font-bold text-lg mb-2 text-accent">💰 更深層的剝削：路礦與設廠特權</h3>
+                <p class="mb-4 text-sm">《馬關條約》首開惡例，允許日本在中國通商口岸<strong>「設廠製造」</strong>。隨後列強透過「利益均沾」，紛紛在中國搶奪開採礦山、修築鐵路的特權。</p>
+                
+                <p class="font-bold mb-2">🤔 推論二：外國人直接在中國開工廠、挖礦、建鐵路，會對中國造成什麼毀滅性打擊？</p>
+                <button class="choice-btn" onclick="checkChoice(this, false, '提示：外資擁有免稅特權與龐大資本，本土企業根本無法競爭。', 'cq2-fb')">甲. 帶動了中國本土企業的繁榮與發展</button>
+                <button class="choice-btn" onclick="checkChoice(this, true, '深刻的見解！經濟命脈被外人掌控，中國徹底淪為列強的經濟附庸。', 'cq2-fb', 'crisis-syn')">乙. 外國資本與商品直接壟斷市場，徹底扼殺了剛起步的中國民族工業</button>
+                <div id="cq2-fb" class="mt-2 text-sm font-bold hidden"></div>
+            </div>
+
+            <!-- 亡國滅種與覺醒 -->
+            <div id="crisis-syn" class="reveal-section border-t-2 border-dashed border-gray-300 pt-8">
+                <div class="text-center mb-8">
+                    <h3 class="text-4xl font-black text-red-800 mb-2">危局總結：亡國滅種</h3>
+                    <p class="text-lg font-bold">國土被割裂、經濟被吸血。古老的中國走到了歷史的懸崖邊。</p>
+                </div>
+
+                <h3 class="text-2xl font-black text-blue-800 mb-6 border-l-8 border-blue-800 pl-4">第五部：救亡圖存的兩條道路</h3>
+                <p class="mb-6 font-bold text-gray-700">面臨亡國危機，知識份子痛定思痛。請跟隨他們的視角，推演出兩種截然不同的救國方案。</p>
+                
+                <!-- 路線一：維新 -->
+                <div class="bg-blue-50 p-6 rounded-xl border border-blue-200 mb-6 shadow-sm relative">
+                    <div class="absolute top-0 right-0 bg-blue-200 text-blue-800 font-bold px-3 py-1 rounded-bl-lg">路線一：改良派的視角</div>
+                    <h4 class="text-xl font-bold mb-3 text-blue-900 border-b pb-2">💡 反思洋務，借鏡日本</h4>
+                    
+                    <div id="reform-q1-container">
+                        <p class="font-bold mb-2">🤔 推論一：洋務運動搞了30年卻敗給日本，改良派（如康有為）認為清朝和日本的根本差異在哪？</p>
+                        <button class="choice-btn" onclick="checkChoice(this, false, '提示：清朝其實買了非常多洋槍洋炮。', 'rq1-fb')">甲. 清朝學習西方的武器與科技還不夠多</button>
+                        <button class="choice-btn" onclick="checkChoice(this, true, '正確！洋務運動只學皮毛（科技），日本明治維新則是連骨幹（制度）都改了。', 'rq1-fb', 'reform-q2-container')">乙. 清朝只學西方科技，而日本卻全面改革了政治制度與教育</button>
+                        <div id="rq1-fb" class="mt-2 text-sm font-bold hidden"></div>
+                    </div>
+
+                    <div id="reform-q2-container" class="reveal-section mt-6 pt-4 border-t border-blue-200">
+                        <p class="font-bold mb-2">🤔 推論二：既然找到了原因，改良派提出的具體救國方案是什麼？</p>
+                        <button class="choice-btn" onclick="checkChoice(this, true, '正確！他們希望由上而下，透過皇帝進行「維新變法」，建立君主立憲。', 'rq2-fb', 'revolution-container')">甲. 保留清廷，仿效日本進行「體制內改革」，實行君主立憲</button>
+                        <button class="choice-btn" onclick="checkChoice(this, false, '提示：改良派仍效忠皇帝，並不想推翻朝廷。', 'rq2-fb')">乙. 刺殺皇帝，完全廢除朝廷</button>
+                        <div id="rq2-fb" class="mt-2 text-sm font-bold hidden"></div>
+                    </div>
+                </div>
+
+                <!-- 路線二：革命 -->
+                <div id="revolution-container" class="reveal-section bg-red-50 p-6 rounded-xl border border-red-200 mb-6 shadow-sm relative">
+                    <div class="absolute top-0 right-0 bg-red-200 text-red-800 font-bold px-3 py-1 rounded-bl-lg">路線二：革命派的視角</div>
+                    <h4 class="text-xl font-bold mb-3 text-red-900 border-b pb-2">🔥 認清腐敗，推翻帝制</h4>
+                    
+                    <div id="rev-q1-container">
+                        <p class="font-bold mb-2">🤔 推論一：當時的革命派認為，甲午戰敗和列強瓜分，誰該負最大責任？</p>
+                        <button class="choice-btn" onclick="checkChoice(this, true, '正確！革命派看透了滿清政府的腐朽無能，認為這個朝廷已經無藥可救。', 'rv1-fb', 'rev-q2-container')">甲. 腐敗無能、只顧自身利益的滿清朝廷</button>
+                        <button class="choice-btn" onclick="checkChoice(this, false, '提示：革命派矛頭指向的是統治者。', 'rv1-fb')">乙. 裝備太差的前線士兵</button>
+                        <div id="rv1-fb" class="mt-2 text-sm font-bold hidden"></div>
+                    </div>
+
+                    <div id="rev-q2-container" class="reveal-section mt-6 pt-4 border-t border-red-200">
+                        <p class="font-bold mb-2">🤔 推論二：既然朝廷已無藥可救，革命派認為要真正救中國，必須進行什麼級別的改變？</p>
+                        <button class="choice-btn" onclick="checkChoice(this, false, '提示：這只是改良派的想法。', 'rv2-fb')">甲. 上書請求皇帝更換幾個腐敗的大臣</button>
+                        <button class="choice-btn" onclick="checkChoice(this, true, '振聾發聵！這就是革命的目的：推翻清朝及千年帝制，建立民主共和國！', 'rv2-fb', 'rev-q3-container')">乙. 發動武裝起義，徹底推翻清廷與帝制，建立「民主共和」的新國家</button>
+                        <div id="rv2-fb" class="mt-2 text-sm font-bold hidden"></div>
+                    </div>
+
+                    <div id="rev-q3-container" class="reveal-section mt-6 pt-4 border-t border-red-200">
+                        <p class="font-bold mb-2">🤔 推論三：在當時，誰是最早且最堅定主張這條「推翻帝制、建立共和」路線的代表人物？</p>
+                        <button class="choice-btn" onclick="checkChoice(this, false, '提示：他是改良派的代表，主張保留皇帝。', 'rv3-fb')">甲. 康有為</button>
+                        <button class="choice-btn" onclick="checkChoice(this, false, '提示：他是清廷的重臣，負責推行洋務運動。', 'rv3-fb')">乙. 李鴻章</button>
+                        <button class="choice-btn" onclick="checkChoice(this, true, '完全正確！孫中山先生隨後創立了興中會，踏上了領導辛亥革命的漫長征途。', 'rv3-fb', 'final-btn-container')">丙. 孫中山</button>
+                        <div id="rv3-fb" class="mt-2 text-sm font-bold hidden"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="final-btn-container" class="reveal-section mt-12 text-center">
+                <button onclick="toggleQuiz()" class="btn-next pulse text-2xl bg-yellow-500 text-black border-none shadow-lg px-10 py-4">🎉 進入終極填空大挑戰</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 測驗 Modal -->
+    <div id="quiz-modal" class="fixed inset-0 bg-black bg-opacity-90 z-[200] hidden overflow-y-auto p-4 flex items-center justify-center">
+        <div class="max-w-4xl w-full bg-white rounded-3xl p-8 relative">
+            <button onclick="toggleQuiz()" class="absolute top-6 right-6 text-4xl font-bold text-gray-500 hover:text-red-500 transition">&times;</button>
+            <h2 class="text-3xl font-black text-gray-800 mb-6 border-b pb-4">📜 終極史料填空</h2>
+            <p class="text-sm font-bold text-blue-600 mb-4">💡 玩法：先點擊下方藍色詞彙，再點擊文章中的底線填入。若填錯，點擊底線即可撤回。</p>
+
+            <div id="word-bank" class="flex flex-wrap gap-3 mb-8 p-5 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-300"></div>
+
+            <div class="text-lg text-gray-800 leading-loose font-bold">
+                <p>
+                    日本因推行 <span class="blank-slot" data-ans="明治維新"></span> 而崛起，為解決資源不足，制定了 <span class="blank-slot" data-ans="大陸政策"></span>，並以與中國 <span class="blank-slot" data-ans="陸路相連"></span> 的 <span class="blank-slot" data-ans="朝鮮"></span> 為跳板。
+                </p>
+                <p>
+                    日本利用《天津條約》皆可派兵的漏洞尋找 <span class="blank-slot" data-ans="藉口"></span>。1894年 <span class="blank-slot" data-ans="東學黨之亂"></span> 爆發，日軍大舉進駐並拒絕 <span class="blank-slot" data-ans="撤兵"></span>，引發甲午戰爭。
+                </p>
+                <p>
+                    清軍戰敗的根源在於 <span class="blank-slot" data-ans="制度腐敗"></span> 及清廷和戰不定。戰略上，李鴻章下令 <span class="blank-slot" data-ans="保船制敵"></span>，導致失去制海權；軍備上，北洋艦隊未更新裝備，<span class="blank-slot" data-ans="航速"></span> 不及日軍的新式艦艇。
+                </p>
+                <p>
+                    戰後簽訂《 <span class="blank-slot" data-ans="馬關條約"></span> 》，不僅割讓了 <span class="blank-slot" data-ans="台灣"></span>，其 <span class="blank-slot" data-ans="設廠"></span> 特權更摧毀了中國經濟。《 <span class="blank-slot" data-ans="時局圖"></span> 》生動描繪了列強劃分 <span class="blank-slot" data-ans="勢力範圍"></span> 的瓜分狂潮，中國陷入了 <span class="blank-slot" data-ans="亡國滅種"></span> 的深淵。
+                </p>
+                <p>
+                    為挽救危局，康有為等人發起了主張 <span class="blank-slot" data-ans="君主立憲"></span> 的 <span class="blank-slot" data-ans="維新變法"></span>，而孫中山則領導了主張 <span class="blank-slot" data-ans="民主共和"></span> 的革命運動。
+                </p>
+            </div>
+
+            <div class="mt-10 text-center">
+                <button onclick="checkAnswers()" class="btn-next text-xl px-10">提交答案</button>
+                <div id="quiz-result" class="mt-6 hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 雙線探究邏輯 (第一部) ---
+        let trackStatus = { geo: false, ind: false };
+
+        function checkTrack(button, isCorrect, feedbackId, nextElementId = null, trackName = null) {
+            const parentDiv = button.parentElement;
+            const buttons = parentDiv.querySelectorAll('.choice-btn');
+            buttons.forEach(btn => btn.disabled = true);
+
+            const feedbackEl = document.getElementById(feedbackId);
+            feedbackEl.classList.remove('hidden');
+
+            if (isCorrect) {
+                button.classList.add('correct');
+                feedbackEl.innerHTML = "✅ 正確！";
+                feedbackEl.classList.add('text-green-700');
+                feedbackEl.classList.remove('text-red-600');
+                
+                if (nextElementId) {
+                    setTimeout(() => { document.getElementById(nextElementId).classList.add('active'); }, 600);
+                }
+
+                if (trackName) {
+                    trackStatus[trackName] = true;
+                    if (trackStatus.geo && trackStatus.ind) {
+                        setTimeout(() => {
+                            const syn = document.getElementById('step1-synthesis');
+                            syn.classList.add('active');
+                            syn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }, 800);
+                    }
+                }
+            } else {
+                button.classList.add('wrong', 'shake');
+                setTimeout(() => {
+                    button.classList.remove('shake');
+                    buttons.forEach(btn => btn.disabled = false);
+                }, 500);
+            }
+        }
+
+        // --- 單線推論邏輯 (二、三、四部) ---
+        function checkChoice(button, isCorrect, feedbackText, feedbackId, nextSectionId = null) {
+            const parentDiv = button.parentElement;
+            const buttons = parentDiv.querySelectorAll('.choice-btn');
+            buttons.forEach(btn => btn.disabled = true);
+
+            const feedbackEl = document.getElementById(feedbackId);
+            feedbackEl.classList.remove('hidden');
+            feedbackEl.innerText = feedbackText;
+
+            if (isCorrect) {
+                button.classList.add('correct');
+                feedbackEl.classList.add('text-green-700');
+                feedbackEl.classList.remove('text-red-600');
+                if (nextSectionId) {
+                    setTimeout(() => {
+                        const nextSec = document.getElementById(nextSectionId);
+                        nextSec.classList.add('active');
+                        nextSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 800);
+                }
+            } else {
+                button.classList.add('wrong', 'shake');
+                feedbackEl.classList.add('text-red-600');
+                setTimeout(() => {
+                    button.classList.remove('shake');
+                    buttons.forEach(btn => btn.disabled = false);
+                }, 500);
+            }
+        }
+
+        // --- 終極測驗邏輯 (已徹底修復點擊 Bug) ---
+        const words = [
+            "明治維新", "大陸政策", "陸路相連", "朝鮮", "藉口", "東學黨之亂", "撤兵", 
+            "制度腐敗", "保船制敵", "航速", "馬關條約", "台灣", "設廠", "時局圖", 
+            "勢力範圍", "亡國滅種", "君主立憲", "維新變法", "民主共和", "閉關鎖國", "南洋艦隊", "太平天國"
+        ];
+
+        let currentChip = null;
+
+        function shuffle(array) { return array.sort(() => Math.random() - 0.5); }
+
+        function initQuiz() {
+            const bank = document.getElementById('word-bank');
+            bank.innerHTML = '';
+            
+            const resultDiv = document.getElementById('quiz-result');
+            if (resultDiv) resultDiv.classList.add('hidden');
+            
+            // 生成詞庫
+            shuffle([...words]).forEach(word => {
+                const chip = document.createElement('div');
+                chip.className = 'word-chip text-sm md:text-base';
+                chip.innerText = word;
+                chip.onclick = function() {
+                    // 若已使用則無效
+                    if (this.classList.contains('used')) return;
+                    
+                    // 順序尋找第一個空的格子
+                    const slots = Array.from(document.querySelectorAll('.blank-slot'));
+                    const firstEmptySlot = slots.find(slot => !slot.innerText);
+                    
+                    if (firstEmptySlot) {
+                        // 自動填入第一個空格
+                        firstEmptySlot.innerText = this.innerText;
+                        this.classList.add('used');
+                    } else {
+                        alert("所有空格已填滿！請先點擊底線撤回部分填寫，再作答。");
+                    }
+                };
+                bank.appendChild(chip);
+            });
+
+            // 初始化填空區
+            document.querySelectorAll('.blank-slot').forEach(slot => {
+                slot.innerText = '';
+                slot.classList.remove('correct-ans', 'wrong-ans');
+                
+                // 點擊已填寫的底線，撤回答案
+                slot.onclick = function() {
+                    if (this.innerText) {
+                        const wordToReturn = this.innerText;
+                        document.querySelectorAll('.word-chip').forEach(c => {
+                            if (c.innerText === wordToReturn) c.classList.remove('used');
+                        });
+                        this.innerText = '';
+                        this.classList.remove('correct-ans', 'wrong-ans');
+                    }
+                };
+            });
+        }
+
+        function checkAnswers() {
+            let correctCount = 0;
+            const slots = document.querySelectorAll('.blank-slot');
+            let allFilled = true;
+            
+            slots.forEach(slot => {
+                if(!slot.innerText) allFilled = false;
+                
+                if (slot.dataset.ans === slot.innerText) {
+                    slot.classList.add('correct-ans');
+                    slot.classList.remove('wrong-ans');
+                    correctCount++;
+                } else {
+                    if(slot.innerText) {
+                        slot.classList.add('wrong-ans');
+                        slot.classList.remove('correct-ans');
+                    }
+                }
+            });
+
+            const resultDiv = document.getElementById('quiz-result');
+
+            if(!allFilled && correctCount !== slots.length) {
+                resultDiv.innerHTML = "⚠️ 請先填滿所有空格再提交喔！";
+                resultDiv.className = "mt-6 text-xl font-bold text-center p-4 rounded-xl bg-yellow-100 text-yellow-800";
+                resultDiv.classList.remove('hidden');
+                return;
+            }
+
+            const total = slots.length;
+            const score = Math.round((correctCount / total) * 100);
+            let title = score === 100 ? "🏆 國士無雙：完美推演歷史因果！" : 
+                        score >= 80 ? "📜 飽學之士：觀點精闢，僅有小瑕疵。" : 
+                        score >= 50 ? "📚 初窺門徑：紅色的錯誤可以點擊撤回重填喔。" : "🕯️ 需再努力：建議重新看一次史料。";
+
+            let bgClass = score === 100 ? "bg-green-100 text-green-800 border-2 border-green-300" :
+                          score >= 80 ? "bg-blue-100 text-blue-800 border-2 border-blue-300" :
+                          score >= 50 ? "bg-yellow-100 text-yellow-800 border-2 border-yellow-300" : "bg-red-100 text-red-800 border-2 border-red-300";
+
+            resultDiv.innerHTML = `🎯 得分：${score} 分<br><span class="text-3xl mt-3 block">${title}</span>`;
+            resultDiv.className = `mt-6 text-2xl font-black text-center p-6 rounded-xl shadow-inner ${bgClass}`;
+            resultDiv.classList.remove('hidden');
+        }
+
+        function toggleQuiz() {
+            const modal = document.getElementById('quiz-modal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) {
+                initQuiz(); // 開啟時重置測驗
+            }
+        }
+    </script>
+</body>
+</html>
